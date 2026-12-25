@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>バドミントンの受付</title>
+<style>
+body{font:22px/1.7 sans-serif;margin:0;background:#f5f7fa;color:#172638}main{max-width:32rem;margin:auto;padding:24px}h1{font-size:30px}input,button{font:inherit;box-sizing:border-box;width:100%;padding:16px;margin:12px 0;border:2px solid #40566e;border-radius:10px}button{background:#164f85;color:white;font-weight:bold;cursor:pointer}button.secondary{background:white;color:#164f85}:focus-visible{outline:4px solid #d77b00;outline-offset:4px}[hidden]{display:none!important}#error{color:#a01515}
+</style>
+<main>
+<h1>バドミントンの受付</h1>
+<p id="error" role="alert"></p>
+<form id="受付" hidden>
+<div id="入力"><label for="name">名前（フルネーム）</label><input id="name" autocomplete="name" maxlength="40" required></div>
+<p id="saved" hidden></p>
+<button type="submit">受付へ進む</button>
+<button id="change" type="button" class="secondary" hidden>名前を変更</button>
+</form>
+<p>次の画面で支払い方法を選び、送信を押すと受付完了</p>
+<p>名前はこのスマホに保存されます</p>
+</main>
+<script>
+(function(){
+'use strict';
+var form=document.getElementById('受付'), input=document.getElementById('name'), editor=document.getElementById('入力'), saved=document.getElementById('saved'), change=document.getElementById('change'), error=document.getElementById('error');
+var params=new URLSearchParams(location.hash.slice(1)), f=params.get('f'), n=params.get('n');
+if(!/^[A-Za-z0-9_-]{20,100}$/.test(f||'')||!/^\d{1,20}$/.test(n||'')||params.getAll('f').length!==1||params.getAll('n').length!==1){error.textContent='受付の設定を確認できません。代表者に知らせてください。';return;}
+var key='badminton-participant-name', name='';
+try{name=(localStorage.getItem(key)||'').trim();}catch(e){}
+if(name.length>40)name='';
+function show(){editor.hidden=!!name;input.required=!name;saved.hidden=!name;change.hidden=!name;saved.textContent=name+'さん';input.value=name;}
+show();form.hidden=false;
+change.addEventListener('click',function(){name='';editor.hidden=false;input.required=true;saved.hidden=true;change.hidden=true;input.focus();});
+form.addEventListener('submit',function(event){event.preventDefault();var value=(editor.hidden?name:input.value).trim();if(!value||value.length>40){error.textContent='名前を1文字から40文字で入力してください。';input.focus();return;}try{localStorage.setItem(key,value);}catch(e){}location.assign('https://docs.google.com/forms/d/e/'+f+'/viewform?usp=pp_url&entry.'+n+'='+encodeURIComponent(value));});
+})();
+</script>
+</html>
